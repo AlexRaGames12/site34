@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Конструктор отзывов | Адванта-М Сибирь</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #059669 0%, #1e3a8a 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .card, .result-card { background: white; border-radius: 24px; padding: 40px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+        .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; flex-wrap: wrap; gap: 15px; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; }
+        .logo-area { display: flex; align-items: center; gap: 12px; }
+        .logo-image { width: 50px; height: 50px; object-fit: contain; border-radius: 12px; }
+        .logo-text { font-weight: 700; font-size: 18px; color: #1e293b; }
+        .logo-text .green-m { color: #059669; }
+        .logo-text small { font-size: 12px; color: #059669; display: block; }
+        .company-name { text-align: right; }
+        .company-name .name { font-weight: 700; color: #059669; font-size: 16px; }
+        .company-name .desc { font-size: 11px; color: #64748b; }
+        .city-selector { background: #e0e7ff; padding: 12px 16px; border-radius: 16px; margin-bottom: 25px; display: flex; flex-wrap: wrap; align-items: center; gap: 15px; justify-content: space-between; position: relative; }
+        .city-selector label { font-weight: 600; color: #1e3a8a; font-size: 14px; }
+        .city-input-wrapper { position: relative; flex: 1; min-width: 200px; }
+        .city-selector input { width: 100%; padding: 8px 16px; border-radius: 30px; border: 1px solid #cbd5e1; font-size: 14px; font-family: inherit; }
+        .city-dropdown { position: absolute; top: 100%; left: 0; right: 0; background: white; border-radius: 16px; border: 1px solid #cbd5e1; max-height: 200px; overflow-y: auto; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: none; }
+        .city-dropdown div { padding: 10px 16px; cursor: pointer; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        .city-dropdown div:hover { background: #e0e7ff; }
+        h1 { color: #059669; margin-bottom: 10px; font-size: 28px; }
+        .subtitle { color: #64748b; margin-bottom: 30px; font-size: 16px; }
+        .time-badge { background: #a7f3d0; color: #047857; padding: 5px 12px; border-radius: 20px; font-size: 12px; display: inline-block; margin-bottom: 20px; }
+        .stars-section { background: #fefce8; border-radius: 16px; padding: 15px 20px; margin-bottom: 25px; border: 1px solid #fde047; }
+        .stars-title { font-weight: 600; color: #854d0e; margin-bottom: 10px; font-size: 16px; }
+        .stars { display: flex; gap: 8px; flex-wrap: wrap; }
+        .star { font-size: 32px; cursor: pointer; transition: all 0.2s; color: #cbd5e1; }
+        .star.active { color: #fbbf24; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 30px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; flex-wrap: wrap; }
+        .tab { padding: 10px 24px; border-radius: 40px; cursor: pointer; transition: all 0.3s; font-weight: 600; background: #f1f5f9; color: #475569; }
+        .tab.active { background: #059669; color: white; }
+        .tab.negative.active { background: #dc2626; color: white; }
+        .tab.neutral.active { background: #f59e0b; color: white; }
+        .manual-section { background: #f0fdf4; border-radius: 20px; padding: 25px; margin-bottom: 30px; border: 2px solid #059669; }
+        .manual-title { font-weight: 600; color: #047857; margin-bottom: 15px; font-size: 18px; }
+        textarea { width: 100%; padding: 15px; border: 2px solid #e2e8f0; border-radius: 16px; font-size: 16px; resize: vertical; font-family: inherit; }
+        textarea:focus { outline: none; border-color: #059669; }
+        .question { margin-bottom: 30px; padding: 20px; background: #f0fdf4; border-radius: 20px; }
+        .question-text { font-weight: 700; color: #1e293b; margin-bottom: 15px; font-size: 18px; }
+        .options { display: flex; flex-wrap: wrap; gap: 15px; }
+        .option { flex: 1 1 auto; min-width: 160px; }
+        .option input { display: none; }
+        .option label { display: block; padding: 12px 20px; background: white; border: 2px solid #e2e8f0; border-radius: 50px; cursor: pointer; transition: all 0.3s; font-size: 14px; text-align: center; font-weight: 500; }
+        .option input:checked+label { background: #059669; border-color: #059669; color: white; }
+        .option label:hover { border-color: #059669; transform: translateY(-2px); }
+        button { width: 100%; padding: 15px; background: linear-gradient(135deg, #059669 0%, #1e3a8a 100%); color: white; border: none; border-radius: 50px; font-size: 18px; font-weight: 600; cursor: pointer; margin-top: 20px; transition: transform 0.2s; }
+        button:hover { transform: scale(1.02); opacity: 0.9; }
+        .review-type-hint { text-align: center; margin-top: 10px; font-size: 13px; color: #64748b; }
+        .selected-techs { background: #e0e7ff; padding: 12px 16px; border-radius: 16px; margin-bottom: 20px; font-size: 14px; color: #1e3a8a; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .tech-badge { background: #1e3a8a; color: white; padding: 4px 12px; border-radius: 30px; font-size: 13px; }
+        .result-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
+        .result-card { max-width: 600px; width: 100%; position: relative; }
+        .result-stars { font-size: 32px; text-align: center; margin-bottom: 15px; letter-spacing: 5px; }
+        .review-box { background: #f0fdf4; border-left: 4px solid #059669; padding: 25px; border-radius: 16px; margin: 20px 0; }
+        .review-text-display { font-size: 16px; line-height: 1.5; color: #065f46; font-style: italic; white-space: pre-line; }
+        .review-textarea { width: 100%; padding: 15px; border: 2px solid #059669; border-radius: 16px; font-size: 16px; font-family: inherit; resize: vertical; display: none; margin: 10px 0; }
+        .action-buttons { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .map-btn { flex: 1; padding: 12px; border-radius: 50px; text-align: center; text-decoration: none; font-weight: 600; }
+        .map-btn.ya { background: #ffcc00; color: #1a1a1a; }
+        .map-btn.gis { background: #059669; color: white; }
+        .close-result { background: #64748b; margin-top: 10px; }
+        .edit-btn { background: #f59e0b; margin-bottom: 10px; }
+        @media (max-width: 600px) {
+            .card, .result-card { padding: 20px; }
+            .options { flex-direction: column; gap: 10px; }
+            .header, .city-selector { flex-direction: column; text-align: center; align-items: center; }
+            .city-input-wrapper { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainPage">
+        <div class="card">
+            <div class="header">
+                <div class="logo-area">
+                    <img src="https://i.postimg.cc/Lst31CL2/i.jpg" alt="Логотип" class="logo-image">
+                    <div class="logo-text">Адванта-<span class="green-m">М</span><br><small>Сибирь</small></div>
+                </div>
+                <div class="company-name">
+                    <div class="name">ООО «Адванта-М Сибирь»</div>
+                    <div class="desc">складская · строительная · грузоподъёмная техника</div>
+                </div>
+            </div>
+
+            <div class="city-selector">
+                <label>📍 Ваш город:</label>
+                <div class="city-input-wrapper">
+                    <input type="text" id="cityInput" placeholder="🔍 Начните вводить город..." autocomplete="off">
+                    <div id="cityDropdown" class="city-dropdown"></div>
+                </div>
+                <span class="hint">Выберите город</span>
+            </div>
+
+            <span class="time-badge">⏱ 2–3 минуты</span>
+            <h1>📝 Расскажите о покупке</h1>
+            <p class="subtitle">Выберите тип отзыва или напишите сами</p>
+
+            <div class="stars-section">
+                <div class="stars-title">⭐ Ваша оценка (нажмите на звёзды):</div>
+                <div class="stars" id="starsContainer">
+                    <span class="star" data-value="1">☆</span><span class="star" data-value="2">☆</span>
+                    <span class="star" data-value="3">☆</span><span class="star" data-value="4">☆</span><span class="star" data-value="5">☆</span>
+                </div>
+                <div class="review-type-hint" id="reviewTypeHint">⭐ Выберите звёзды</div>
+            </div>
+
+            <div class="tabs" id="tabs">
+                <div class="tab positive" data-type="positive">👍 Хороший отзыв</div>
+                <div class="tab neutral" data-type="neutral">😐 Нейтральный отзыв</div>
+                <div class="tab negative" data-type="negative">👎 Плохой отзыв</div>
+                <div class="tab" data-type="manual">✍️ Написать самому</div>
+            </div>
+
+            <div id="constructorForm">
+                <div id="dynamicQuestions"></div>
+                <button id="submitBtn">✨ Собрать отзыв →</button>
+            </div>
+
+            <div id="manualForm" style="display: none;">
+                <div class="manual-section">
+                    <div class="manual-title">✍️ Напишите свой отзыв</div>
+                    <textarea id="manualReview" rows="5" placeholder="Например: Купил погрузчик и штабелёр, очень доволен!..."></textarea>
+                    <button id="manualSubmitBtn">📤 Отправить отзыв →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultOverlay" class="result-overlay" style="display: none;">
+        <div class="result-card">
+            <div class="result-stars" id="resultStars"></div>
+            <div style="font-size: 48px; text-align: center;" id="resultIcon">✅</div>
+            <h2 id="resultTitle" style="text-align: center;">Отзыв готов!</h2>
+            <p class="subtitle" id="resultSubtitle" style="text-align: center;">Остался последний шаг</p>
+
+            <div class="review-box" id="resultBox">
+                <div style="font-size: 24px; color: inherit; opacity: 0.5;">«</div>
+                <div id="reviewDisplay" class="review-text-display"></div>
+                <textarea id="reviewEditor" class="review-textarea" rows="6"></textarea>
+                <div style="font-size: 24px; color: inherit; opacity: 0.5; text-align: right;">»</div>
+            </div>
+
+            <div class="action-buttons">
+                <button id="editBtn" class="edit-btn" style="color: white; margin: 0;">✏️ Редактировать текст</button>
+                <button id="saveEditBtn" style="background: #059669; display: none; margin: 0;">💾 Сохранить</button>
+            </div>
+
+            <div class="action-buttons">
+                <a href="https://yandex.ru/maps/org/advanta_m_sibir/120338846725/reviews/?ll=82.804645%2C55.014726&z=16" target="_blank" class="map-btn ya">📍 Яндекс.Карты</a>
+                <a href="https://2gis.ru/irkutsk/firm/70000001099169402/tab/reviews?m=104.162329%2C52.365403%2F20" target="_blank" class="map-btn gis">🗺 2ГИС</a>
+            </div>
+
+            <div style="text-align: center; margin-bottom: 15px; font-size: 13px; color: #64748b;">
+                ⚡ Нажмите на кнопку, скопируйте отзыв и вставьте его на страницу
+            </div>
+
+            <button id="copyResultBtn" style="background: white; color: #059669; border: 2px solid #059669; margin-top: 0;">📋 Скопировать отзыв</button>
+            <button id="closeResultBtn" class="close-result">✍️ Написать ещё один</button>
+        </div>
+    </div>
+
+    <script>
+        // ЛОГИКА
+        let currentStars = 5, currentReviewType = "positive", selectedCity = "", selectedTechs = [], answers = {}, currentResultText = "";
+        const allCities = ["Новосибирск", "Омск", "Красноярск", "Иркутск", "Москва", "Санкт-Петербург", "Екатеринбург", "Казань", "Нижний Новгород", "Челябинск", "Самара", "Ростов-на-Дону", "Уфа", "Пермь", "Воронеж", "Волгоград", "Краснодар", "Саратов", "Тюмень", "Тольятти", "Ижевск", "Барнаул", "Ульяновск", "Хабаровск", "Владивосток", "Ярославль", "Махачкала", "Томск", "Оренбург", "Кемерово", "Новокузнецк", "Рязань", "Астрахань", "Набережные Челны", "Пенза", "Липецк", "Киров", "Чебоксары", "Калининград", "Брянск", "Курск", "Иваново", "Магнитогорск", "Тверь", "Ставрополь", "Белгород", "Сочи", "Владимир", "Норильск"];
+        const techSpecs = {"гидравлическую тележку":["грузоподъёмность"],"самоходную тележку":["грузоподъёмность","аккумулятор"],"штабелёр":["грузоподъёмность","высота подъёма вил"],"ричтрак":["грузоподъёмность","высота подъёма вил"],"подъёмный стол":["грузоподъёмность","максимальная высота"],"комплектовщик заказов":["грузоподъёмность","высота подъёма вил"],"ручную тележку":["грузоподъёмность","диаметр колеса"],"строительную люльку":["грузоподъёмность","длина","длина троса"],"строительный подъёмник":["грузоподъёмность","рабочая высота"],"виброплиту":["вес","глубина уплотнения"],"вибротрамбовку":["вес","двигатель"],"виброрейку":["вес","двигатель"],"колесо/опору":["диаметр колеса","нагрузка"],"таль":["грузоподъёмность","высота подъёма"],"лебёдку":["грузоподъёмность","длина каната"],"домкрат":["грузоподъёмность","высота подхвата"],"монтажный блок":["грузоподъёмность","габариты"],"такелажную тележку":["грузоподъёмность","габариты"],"гидравлический кран":["грузоподъёмность","высота подъёма"],"козловой кран":["грузоподъёмность","габариты"],"крановые весы":["грузоподъёмность","габариты"],"пульт управления":["тип тали","количество кнопок"],"стропу":["грузоподъёмность","длина"]};
+        const specOptions = {"грузоподъёмность":["500 кг","1 тонна","1.5 тонны","2 тонны","3 тонны","5 тонн"],"высота подъёма вил":["1.5 м","2 м","3 м","4 м","5 м","6 м"],"высота подъёма":["1 м","2 м","3 м","4 м","5 м","6 м"],"аккумулятор":["литий-ионный","свинцово-кислотный","гелевый","AGM"],"диаметр колеса":["125 мм","150 мм","180 мм","200 мм","250 мм"],"вес":["50 кг","80 кг","100 кг","150 кг","200 кг"],"глубина уплотнения":["20 см","30 см","40 см","50 см"],"двигатель":["бензиновый","дизельный","электрический"],"длина":["3 м","5 м","7 м","10 м","12 м"],"длина троса":["20 м","30 м","40 м","50 м","100 м"],"рабочая высота":["6 м","9 м","12 м","15 м","18 м"],"максимальная высота":["0.5 м","1 м","1.5 м","2 м"],"нагрузка":["300 кг","500 кг","800 кг","1000 кг"],"габариты":["компактные","средние","крупногабаритные"],"тип тали":["цепная","канатная","червячная"],"количество кнопок":["2","4","6","8"],"высота подхвата":["100 мм","150 мм","200 мм","250 мм"]};
+        
+        // РАЗДЕЛЁННЫЕ ВОПРОСЫ
+        const extraQuestions = [
+            {id:"task",text:"Для каких задач используете технику?",options:["склад","стройка","производство","магазин"]},
+            {id:"plus",text:"Что понравилось больше всего?",options:["надёжность","удобство управления","мощность","цена","компактность"]},
+            {id:"minus",text:"Что НЕ понравилось?",options:["нет недостатков", "надёжность","удобство управления","мощность","цена","компактность"]},
+            {id:"frequency",text:"Как часто используете?",options:["каждый день","несколько раз в неделю","по необходимости"]}
+        ];
+        const techOptions = Object.keys(techSpecs);
+        
+        // Фразы
+        const phrases = {
+            pos: { open: ["Ребята, спасибо!","Отдельное спасибо!","Хочу поделиться!","Вот это техника!","🔥 Супер!","Крутая покупка!","Я в восторге!","Лучшая покупка года!","Советую всем!","Просто сказка!"], conn: ["Кстати,", "Отдельно радует, что", "И главное,", "Что важно,", "А ещё,", "Плюс ко всему,"], close: ["Рекомендую!","Берём ещё.","Для работы — находка.","Не пожалели.","Всем советую!","5 баллов!","Обратимся ещё!","Адванта-М — топ!"] },
+            neg: { open: ["К сожалению,","Разочарован,","Не повезло,","Обидно, но","Честно — не зашло,","Минус один продавец,","Не оправдало ожиданий,"], conn: ["Хуже всего то, что", "Бесит, что", "Главная проблема в том, что", "Неприятно удивило, что", "Очевидный минус:"], close: ["Больше не куплю.","Не рекомендую.","Обращаться не буду.","Деньги на ветер.","Лучше поискать другой вариант.","Исправляйте, ребята!"] },
+            neu: { open: ["Нормально, но без восторга.","Средненько.","Как говорится — и так сойдёт.","Работает, но есть нюансы.","Ожидал большего, но пойдёт.","Тройка — объективно.","В целом — нормально."], conn: ["С другой стороны,", "Но стоит учесть, что"], close: ["Подумайте перед покупкой.","За свои деньги — пойдёт.","Если нет выбора — берите.","На троечку, но жить можно.","Среднячок."] }
+        };
+        const plusPhrases = {"надёжность":["ломаться не собирается","как танк","работает без отказов"],"удобство управления":["рулится одной левой","интуитивно понятно","очень удобное управление"],"мощность":["тянет всё","запас мощности радует","справляется с любыми задачами"],"цена":["деньги отдал и забыл","адекватная цена","недорого и сердито"],"компактность":["в угол засунул — не мешает","места занимает минимум"]};
+        const minusPhrases = {"надёжность":["постоянно ломается","сыпется через месяц","ненадёжное барахло"],"удобство управления":["рулить невозможно","неудобные кнопки","эргономика хромает"],"мощность":["не тянет заявленное","слабовата","не хватает сил"],"цена":["дорого за такое качество","переплатил","цена не соответствует"],"компактность":["громоздкая, мешается","места много занимает"]};
+
+        function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+        // ЗВЁЗДЫ И ТИП ОТЗЫВА
+        function updateReviewTypeByStars(stars) {
+            currentReviewType = stars <= 2 ? "negative" : stars === 3 ? "neutral" : "positive";
+            document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.type === currentReviewType));
+            const btn = document.getElementById('submitBtn'), hint = document.getElementById('reviewTypeHint');
+            btn.style.background = currentReviewType === 'negative' ? "linear-gradient(135deg, #dc2626 0%, #991b1b 100%)" : currentReviewType === 'neutral' ? "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)" : "linear-gradient(135deg, #059669 0%, #1e3a8a 100%)";
+            btn.innerHTML = currentReviewType === 'negative' ? "😡 Собрать негативный отзыв →" : currentReviewType === 'neutral' ? "😐 Собрать нейтральный отзыв →" : "✨ Собрать отзыв →";
+            hint.innerHTML = currentReviewType === 'negative' ? "👎 Плохой отзыв (1-2 звезды)" : currentReviewType === 'neutral' ? "😐 Нейтральный отзыв (3 звезды)" : "👍 Хороший отзыв (4-5 звёзд)";
+            hint.style.color = currentReviewType === 'negative' ? "#dc2626" : currentReviewType === 'neutral' ? "#f59e0b" : "#059669";
+        }
+
+        const starsEl = document.querySelectorAll('.star');
+        function updateStars(v) { currentStars = v; starsEl.forEach((s, i) => { s.innerHTML = i < v ? '★' : '☆'; s.classList.toggle('active', i < v); }); updateReviewTypeByStars(v); }
+        starsEl.forEach(s => s.addEventListener('click', () => updateStars(parseInt(s.dataset.value))));
+        updateStars(5);
+
+        // ГОРОДА
+        const cityInput = document.getElementById('cityInput'), cityDropdown = document.getElementById('cityDropdown');
+        cityInput.addEventListener('input', () => {
+            const val = cityInput.value.trim().toLowerCase();
+            const filtered = allCities.filter(c => c.toLowerCase().includes(val)).slice(0, 10);
+            if (!val || !filtered.length) { cityDropdown.style.display = 'none'; return; }
+            cityDropdown.innerHTML = filtered.map(c => `<div onclick="selectCity('${c}')">${c}</div>`).join('');
+            cityDropdown.style.display = 'block';
+        });
+        window.selectCity = (c) => { cityInput.value = selectedCity = c; cityDropdown.style.display = 'none'; };
+        document.addEventListener('click', e => { if (e.target !== cityInput) cityDropdown.style.display = 'none'; });
+
+        // РЕНДЕР ВОПРОСОВ
+        function renderQuestions() {
+            let html = `<div class="question"><div class="question-text">📦 Какую технику купили?</div><div class="options">`;
+            techOptions.forEach(opt => {
+                let id = "tech_" + opt.replace(/[ /]/g, '_');
+                html += `<div class="option"><input type="checkbox" name="tech" value="${opt}" id="${id}" ${selectedTechs.includes(opt)?'checked':''}><label for="${id}">${opt}</label></div>`;
+            });
+            html += `</div></div>`;
+            if (selectedTechs.length > 0) {
+                let allSpecs = new Set();
+                selectedTechs.forEach(t => (techSpecs[t]||["грузоподъёмность"]).forEach(s => allSpecs.add(s)));
+                html += `<div class="question" style="background:#e6f7e6"><div class="question-text">⚙️ Характеристики</div>`;
+                allSpecs.forEach(spec => {
+                    const specId = spec.replace(/[ /]/g, '_');
+                    html += `<div class="question spec-question" style="background:white"><div class="question-text">${spec}</div><div class="options">`;
+                    (specOptions[spec]||["есть"]).forEach(opt => {
+                        let id = specId+"_"+opt.replace(/[ /]/g, '_');
+                        html += `<div class="option"><input type="radio" name="${specId}" value="${opt}" id="${id}" ${answers[specId]===opt?'checked':''}><label for="${id}">${opt}</label></div>`;
+                    });
+                    html += `</div></div>`;
+                });
+                html += `</div>`;
+                extraQuestions.forEach(q => {
+                    html += `<div class="question"><div class="question-text">${q.text}</div><div class="options">`;
+                    q.options.forEach(opt => {
+                        let id = q.id+"_"+opt.replace(/[ /]/g, '_');
+                        html += `<div class="option"><input type="radio" name="${q.id}" value="${opt}" id="${id}" ${answers[q.id]===opt?'checked':''}><label for="${id}">${opt}</label></div>`;
+                    });
+                    html += `</div></div>`;
+                });
+            }
+            document.getElementById('dynamicQuestions').innerHTML = html;
+            document.querySelectorAll('input[name="tech"]').forEach(cb => cb.addEventListener('change', function() {
+                if (this.checked) { if (!selectedTechs.includes(this.value)) selectedTechs.push(this.value); } 
+                else selectedTechs = selectedTechs.filter(t => t !== this.value);
+                renderQuestions();
+            }));
+            document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', function() { answers[this.name] = this.value; }));
+        }
+
+        // ОБНОВЛЕННАЯ ЛОГИКА ГЕНЕРАЦИИ ОТЗЫВА
+        function generateReview() {
+            let p = currentReviewType === 'positive' ? phrases.pos : currentReviewType === 'negative' ? phrases.neg : phrases.neu;
+            let review = `${rand(p.open)} Купили ${selectedTechs.join(' и ')}. `;
+            
+            let specs = [];
+            Object.keys(answers).forEach(k => { if(!['task','plus','minus','frequency'].includes(k)) specs.push(answers[k]); });
+            if(specs.length) review += `Характеристики: ${specs.join(', ')}. `;
+            
+            const city = selectedCity ? ` г. ${selectedCity}. ` : "";
+            const task = answers.task ? `Брали для: ${answers.task}. ` : "";
+            const freq = answers.frequency ? `Используем: ${answers.frequency}. ` : "";
+            
+            let pros = answers.plus ? `${answers.plus} — ${rand(plusPhrases[answers.plus]||["отлично"])}. ` : "";
+            let cons = (answers.minus && answers.minus !== "нет недостатков") ? `${answers.minus} — ${rand(minusPhrases[answers.minus]||["плохо"])}. ` : "";
+            
+            let thoughts = "";
+            if (currentReviewType === 'positive') {
+                if (pros) thoughts = `${rand(p.conn)} ${pros}`;
+                if (cons) thoughts += `Есть небольшой минус: ${cons.toLowerCase()}`;
+            } else if (currentReviewType === 'negative') {
+                if (cons) thoughts = `${rand(p.conn)} ${cons}`;
+                if (pros) thoughts += `Из хорошего могу отметить только то, что ${pros.toLowerCase()}`;
+            } else {
+                if (pros) thoughts += `Плюсы: ${pros}`;
+                if (cons) thoughts += `Минусы: ${cons}`;
+            }
+
+            review += `${city}${task}${freq}${thoughts}${rand(p.close)}`;
+            return review;
+        }
+
+        // РЕЗУЛЬТАТ И КОПИРОВАНИЕ
+        function showResult(text, type) {
+            document.getElementById('resultOverlay').style.display = 'flex';
+            document.getElementById('resultStars').innerHTML = "⭐".repeat(currentStars) + "☆".repeat(5 - currentStars);
+            document.getElementById('reviewDisplay').innerText = text;
+            document.getElementById('reviewDisplay').style.display = 'block';
+            document.getElementById('reviewEditor').style.display = 'none';
+            document.getElementById('reviewEditor').value = text;
+            currentResultText = text;
+            
+            const rBox = document.getElementById('resultBox'), rIcon = document.getElementById('resultIcon'), rTxt = document.getElementById('reviewDisplay');
+            if (type === 'negative') { rIcon.innerHTML='😔'; rBox.style.background='#fef2f2'; rBox.style.borderLeftColor='#dc2626'; rTxt.style.color='#991b1b'; }
+            else if (type === 'neutral') { rIcon.innerHTML='😐'; rBox.style.background='#fffbeb'; rBox.style.borderLeftColor='#f59e0b'; rTxt.style.color='#92400e'; }
+            else { rIcon.innerHTML='✅'; rBox.style.background='#f0fdf4'; rBox.style.borderLeftColor='#059669'; rTxt.style.color='#065f46'; }
+            
+            document.getElementById('editBtn').style.display = 'block'; document.getElementById('saveEditBtn').style.display = 'none';
+        }
+
+        document.getElementById('submitBtn').addEventListener('click', () => { if (!selectedTechs.length) return alert("Выберите технику!"); showResult(generateReview(), currentReviewType); });
+        document.getElementById('manualSubmitBtn').addEventListener('click', () => { const t = document.getElementById('manualReview').value; if(t) { showResult(t, 'manual'); document.getElementById('manualReview').value=''; } });
+        
+        // Вкладки
+        document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+            const isManual = t.dataset.type === 'manual';
+            document.getElementById('constructorForm').style.display = isManual ? 'none' : 'block';
+            document.getElementById('manualForm').style.display = isManual ? 'block' : 'none';
+            if(!isManual) updateStars(t.dataset.type === 'positive' ? 5 : t.dataset.type === 'neutral' ? 3 : 1);
+        }));
+
+        // Редактирование
+        document.getElementById('editBtn').addEventListener('click', () => { document.getElementById('reviewDisplay').style.display='none'; document.getElementById('reviewEditor').style.display='block'; document.getElementById('editBtn').style.display='none'; document.getElementById('saveEditBtn').style.display='block'; });
+        document.getElementById('saveEditBtn').addEventListener('click', () => { currentResultText = document.getElementById('reviewEditor').value; document.getElementById('reviewDisplay').innerText = currentResultText; document.getElementById('reviewDisplay').style.display='block'; document.getElementById('reviewEditor').style.display='none'; document.getElementById('editBtn').style.display='block'; document.getElementById('saveEditBtn').style.display='none'; });
+        document.getElementById('closeResultBtn').addEventListener('click', () => document.getElementById('resultOverlay').style.display = 'none');
+
+        // КНОПКА КОПИРОВАНИЯ
+        document.getElementById('copyResultBtn').addEventListener('click', () => {
+            if (!currentResultText) return;
+            const textToCopy = "⭐".repeat(currentStars) + "☆".repeat(5 - currentStars) + "\n\n" + currentResultText;
+            
+            const textArea = document.createElement("textarea");
+            textArea.value = textToCopy;
+            textArea.style.position = "fixed";
+            textArea.style.top = "-999999px";
+            textArea.style.left = "-999999px";
+            
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    alert("✅ Отзыв скопирован! Теперь вставьте его на страницу отзывов.");
+                } else {
+                    alert("❌ Не удалось скопировать. Пожалуйста, скопируйте текст вручную.");
+                }
+            } catch (err) {
+                alert("❌ Ошибка копирования. Пожалуйста, скопируйте текст вручную.");
+            }
+            
+            document.body.removeChild(textArea);
+        });
+
+        renderQuestions();
+    </script>
+</body>
+</html>
